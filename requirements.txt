@@ -1,0 +1,12 @@
+flask>=3.0
+sqlalchemy>=2.0
+sqlparse>=0.4
+pywebview>=5.0       # desktop window (Edge WebView2)
+waitress>=3.0        # production web server used by the desktop app
+paramiko>=3.4      # SSH tunnels (the built-in implementation; OpenSSH's ssh is used when installed)
+
+# Database drivers: install the ones you need.
+psycopg2-binary   # PostgreSQL
+pymysql           # MySQL / MariaDB
+# pyodbc          # SQL Server (also needs the Microsoft ODBC Driver 18)
+# oracledb        # Oracle (use the "Other (SQLAlchemy URL)" type)

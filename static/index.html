@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Jet Spark</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>⚡</text></svg>">
+<link rel="stylesheet" href="/static/vendor/codemirror.min.css">
+<link rel="stylesheet" href="/static/vendor/show-hint.min.css">
+<link rel="stylesheet" href="/static/vendor/darcula.min.css">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header id="toolbar">
+  <span class="ws-switch">
+    <label for="wsSelect">Workspace</label>
+    <select id="wsSelect"></select>
+    <button id="btnWsMenu" title="Workspace actions">⋯</button>
+  </span>
+  <span class="tsep"></span>
+  <button id="btnNewConn" title="Add a data source">＋ Data Source</button>
+  <button id="btnNewConsole" title="Open a query console for the selected data source">▤ New Console</button>
+  <button id="btnHistory" title="Query history">⟲ History</button>
+  <span class="spacer"></span>
+  <span id="status"></span>
+  <button id="btnVersion" class="icon version" title="Check for updates">v…</button>
+</header>
+<div id="updateBar" hidden></div>
+<main>
+  <aside id="explorer">
+    <section id="dbPanel" class="side-panel">
+      <div class="panel-title">
+        <span>Database Explorer</span>
+        <span>
+          <button class="icon" id="btnImport" title="Import connections from DBeaver">⇩</button>
+          <button class="icon" id="btnCollapse" title="Collapse all">⊟</button>
+          <button class="icon" id="btnRefresh" title="Refresh selected">⟳</button>
+        </span>
+      </div>
+      <input id="treeFilter" class="filter" placeholder="Filter loaded objects…">
+      <ul id="tree" class="tree"></ul>
+    </section>
+    <div id="sideSplit" class="splitter-h"></div>
+    <section id="filesPanel" class="side-panel">
+      <div class="panel-title">
+        <span>Files</span>
+        <span>
+          <button class="icon" id="btnAttach" title="Attach a folder from disk">＋</button>
+          <button class="icon" id="btnFilesRefresh" title="Refresh">⟳</button>
+        </span>
+      </div>
+      <ul id="filesTree" class="tree"></ul>
+    </section>
+  </aside>
+  <div id="vsplit" class="splitter-v"></div>
+  <section id="workspace">
+    <div id="tabbar"></div>
+    <div id="tabpanes"></div>
+    <div id="welcome">
+      <h1>⚡ Jet Spark</h1>
+      <p>A fast, lightweight database IDE.</p>
+      <ul>
+        <li>Add a database with <b>＋ Data Source</b>, or bring your connections over from DBeaver (SSH tunnels and jump hosts included) with <b>⇩</b> in the Database Explorer.</li>
+        <li>Right-click anything in the explorer to see what you can do. Double-click a table to view and edit its data.</li>
+        <li>Keep your SQL in <b>Files</b>: each workspace has its own folder, and <b>＋</b> attaches any folder on your PC. <kbd>Ctrl</kbd>+<kbd>S</kbd> saves, and each file remembers its data source.</li>
+        <li>Use <b>Workspace ⋯</b> to create workspaces, each with its own data sources and files.</li>
+        <li>In a console: <kbd>Ctrl</kbd>+<kbd>Enter</kbd> runs the statement at the cursor (or the selection), <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> runs everything,
+          <kbd>Ctrl</kbd>+<kbd>Space</kbd> autocompletes, <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd> formats, and <kbd>Ctrl</kbd>+<kbd>/</kbd> comments lines out.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<div id="modalRoot"></div>
+<div id="ctxmenu" class="ctxmenu" hidden></div>
+<div id="toasts"></div>
+
+<script src="/static/vendor/codemirror.min.js"></script>
+<script src="/static/vendor/sql.min.js"></script>
+<script src="/static/vendor/show-hint.min.js"></script>
+<script src="/static/vendor/sql-hint.min.js"></script>
+<script src="/static/vendor/matchbrackets.min.js"></script>
+<script src="/static/vendor/closebrackets.min.js"></script>
+<script src="/static/vendor/active-line.min.js"></script>
+<script src="/static/vendor/comment.min.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

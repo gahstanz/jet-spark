@@ -1,0 +1,5 @@
+# Store text files with LF line endings; Windows batch files keep CRLF.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.ico binary
+*.png binary

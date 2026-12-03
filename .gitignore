@@ -1,0 +1,22 @@
+# Build environment and PyInstaller output
+.venv*/
+venv/
+build/
+dist/
+*.spec
+*.zip
+
+# Python
+__pycache__/
+*.pyc
+
+# Local app data, if JETSPARK_HOME points here
+.jetspark/
+*.sqlite
+*.log
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

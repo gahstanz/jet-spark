@@ -1,0 +1,46 @@
+# Push a tag like v1.1.0 to build Jet Spark on Windows and publish it as a GitHub release.
+# The app's update check (updater.py) looks for JetSpark-windows.zip on the latest release.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check the tag matches updater.VERSION
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path updater.py -Pattern '^VERSION = "(.+)"').Matches[0].Groups[1].Value
+          if ("v$version" -ne "${{ github.ref_name }}") {
+            Write-Error "Tag ${{ github.ref_name }} doesn't match VERSION = $version in updater.py"
+            exit 1
+          }
+
+      - name: Build
+        shell: cmd
+        run: build.bat
+
+      - name: Publish release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # If the release already exists (the tag was moved or the run re-run), replace its zip.
+          gh release view "${{ github.ref_name }}" *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload "${{ github.ref_name }}" "dist/JetSpark-windows.zip" --clobber
+          } else {
+            gh release create "${{ github.ref_name }}" "dist/JetSpark-windows.zip" --title "Jet Spark ${{ github.ref_name }}" --generate-notes
+          }
