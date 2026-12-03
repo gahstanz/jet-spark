@@ -20,7 +20,30 @@ import webbrowser
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
-import webview
+
+def unblock_bundle() -> None:
+    """Remove Windows' "downloaded from the internet" mark from the built app's files.
+
+    Unzipping a downloaded zip with Explorer marks every file (a Zone.Identifier stream), and .NET
+    Framework refuses to load a marked DLL, so the WebView2 window fails with "Failed to resolve
+    Python.Runtime.Loader.Initialize". This runs before the window's .NET code is loaded.
+    """
+    if not (getattr(sys, "frozen", False) and os.name == "nt"):
+        return
+    root = Path(sys.executable).resolve().parent
+    if not os.path.exists(root / "_internal" / "pythonnet" / "runtime" / "Python.Runtime.dll:Zone.Identifier"):
+        return  # not marked (built locally, or already unblocked)
+    for dirpath, _dirs, files in os.walk(root):
+        for name in files:
+            try:
+                os.remove(os.path.join(dirpath, name) + ":Zone.Identifier")
+            except OSError:
+                pass  # no mark on this file
+
+
+unblock_bundle()
+
+import webview  # noqa: E402  (after unblock_bundle: pywebview loads .NET DLLs)
 from waitress.server import create_server
 
 import app as jetspark
