@@ -1,5 +1,10 @@
-# Push a tag like v1.1.0 to build Jet Spark on Windows and publish it as a GitHub release.
+# Builds Jet Spark on Windows and publishes it as a GitHub release when a version tag is pushed.
 # The app's update check (updater.py) looks for JetSpark-windows.zip on the latest release.
+#
+# To release:
+#   1. Change VERSION in updater.py (e.g. "1.1.0") and commit it.
+#   2. git tag -a v1.1.0 -m "Jet Spark 1.1.0" && git push origin main v1.1.0
+# The tag must match VERSION, or the build stops.
 name: Release
 
 on:

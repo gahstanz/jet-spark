@@ -20,13 +20,6 @@ The desktop app checks GitHub for a new release a few seconds after it starts, a
 
 If the update fails, the previous version is put back. Details are in `~/.jetspark/logs/jetspark.log`.
 
-## Releasing
-
-1. Change `VERSION` in `updater.py` (for example `1.1.0`) and commit it.
-2. Tag and push: `git tag v1.1.0 && git push origin main v1.1.0`
-
-GitHub Actions (`.github/workflows/release.yml`) builds the app on Windows and publishes `JetSpark-windows.zip` as the `v1.1.0` release. The tag must match `VERSION`.
-
 ## Run from source
 
 ```
