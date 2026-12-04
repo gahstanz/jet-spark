@@ -28,7 +28,7 @@ from pathlib import Path
 
 import workspaces as ws
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 REPO = "gahstanz/jet-spark"
 ASSET = "JetSpark-windows.zip"
 EXE = "Jet Spark.exe"
