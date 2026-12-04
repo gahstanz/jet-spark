@@ -61,7 +61,7 @@ On first launch it creates a **Demo (SQLite)** data source so you can try it out
 
 ## Notes
 
-* Everything lives in `~/.jetspark/` (set `JETSPARK_HOME` to change this). Each workspace is a folder in `~/.jetspark/workspaces/<name>/` containing `connections.json`, `history.json`, `state.json` and `files/`. **Passwords are stored in plain text** in `connections.json`, and the server never sends them to the browser.
+* Everything lives in `~/.jetspark/` (set `JETSPARK_HOME` to change this). Each workspace is a folder in `~/.jetspark/workspaces/<name>/` containing `connections.json`, `history.json`, `state.json` and `files/`. Saved passwords, SSH passwords and key passphrases, and custom connection URLs are **encrypted** in `connections.json`, and the server never sends them to the browser. On Windows they're encrypted with DPAPI, so only your Windows account on this PC can decrypt them. If you copy `~/.jetspark` to another PC or Windows user, the data sources come across but you'll need to re-enter their passwords. On macOS and Linux they're encrypted with a key kept in `~/.jetspark/secret.key`. Passwords saved in plain text by older versions are encrypted when the app starts.
 * On first start, an older `~/.jet_spark/` folder is moved to `~/.jetspark/`, and its data sources and history become the **Default** workspace.
 * The server only listens on `127.0.0.1`. It rejects requests addressed to another Host name and API calls without its custom header, so other websites can't drive it.
 * Other settings: `JETSPARK_PORT` (default 8765), `JETSPARK_NO_BROWSER=1` and `JETSPARK_NO_UPDATE_CHECK=1`. The older `JET_SPARK_*` names still work.

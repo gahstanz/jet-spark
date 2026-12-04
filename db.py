@@ -9,6 +9,7 @@ from __future__ import annotations
 import datetime as dt
 import decimal
 import json
+import logging
 import math
 import re
 import threading
@@ -17,6 +18,7 @@ import uuid
 from pathlib import Path
 
 import tunnel as sshtunnel
+import vault
 import workspaces as ws
 from urllib.parse import parse_qsl, unquote
 
@@ -53,6 +55,7 @@ SYSTEM_SCHEMAS = {
 FIELDS = ("name", "type", "host", "port", "database", "username", "password", "options", "url", "color", "folder", "source")
 
 _lock = threading.RLock()
+log = logging.getLogger("jetspark.db")
 _engines: dict = {}   # (wid, cid, database or "") -> Engine
 _sessions: dict = {}  # (wid, ref, console_id) -> _Session
 _tunnels: dict = {}   # (wid, cid) -> tunnel.Tunnel, shared by all of the data source's databases
@@ -111,6 +114,42 @@ def _type_str(t) -> str:
 # --------------------------------------------------------------------------- data sources
 
 HOP_SECRETS = ("password", "passphrase")
+CONN_SECRETS = ("password", "url")  # a custom SQLAlchemy URL can contain the password
+
+
+def _map_secrets(c: dict, fn) -> dict:
+    """A copy of a saved data source with fn applied to every secret: passwords, URL, SSH secrets."""
+    c = dict(c)
+    for k in CONN_SECRETS:
+        if c.get(k):
+            c[k] = fn(c[k])
+    ssh = c.get("ssh")
+    if ssh:
+        hop = lambda h: {**h, **{k: fn(h[k]) for k in HOP_SECRETS if h.get(k)}}
+        c["ssh"] = {**ssh, "server": hop(ssh.get("server") or {}), "jumps": [hop(h) for h in ssh.get("jumps") or []]}
+    return c
+
+
+def _load_conns(wid: str) -> list:
+    """Saved data sources with their secrets decrypted (connections.json stores them encrypted)."""
+    return [_map_secrets(c, vault.decrypt) for c in _read_json(ws.conn_file(wid), [])]
+
+
+def _store_conns(wid: str, conns: list) -> None:
+    _write_json(ws.conn_file(wid), [_map_secrets(c, vault.encrypt) for c in conns])
+
+
+def encrypt_saved_passwords() -> None:
+    """At startup: encrypt passwords that older versions saved in plain text."""
+    for w in ws.list_workspaces()["workspaces"]:
+        try:
+            with _lock:
+                raw = _read_json(ws.conn_file(w["id"]), [])
+                if any(_map_secrets(c, vault.encrypt) != c for c in raw):
+                    _store_conns(w["id"], [_map_secrets(c, vault.decrypt) for c in raw])
+                    log.info("Encrypted the saved passwords in workspace %s", w["name"])
+        except Exception:
+            log.exception("Couldn't encrypt the saved passwords in workspace %s", w.get("name"))
 
 
 def _public_hop(h: dict) -> dict:
@@ -166,11 +205,11 @@ def _norm_ssh(ssh: dict | None, old: dict | None) -> dict:
 
 
 def list_connections(wid: str) -> list:
-    return [_public(c) for c in _read_json(ws.conn_file(wid), [])]
+    return [_public(c) for c in _load_conns(wid)]
 
 
 def get_connection(wid: str, cid: str) -> dict:
-    for c in _read_json(ws.conn_file(wid), []):
+    for c in _load_conns(wid):
         if c["id"] == cid:
             return c
     raise KeyError(f"Unknown data source: {cid}")
@@ -199,8 +238,7 @@ def _normalise(cfg: dict, existing: dict | None = None) -> dict:
 
 def save_connection(wid: str, cfg: dict, cid: str | None = None) -> dict:
     with _lock:
-        path = ws.conn_file(wid)
-        conns = _read_json(path, [])
+        conns = _load_conns(wid)
         if cid:
             idx = next((i for i, c in enumerate(conns) if c["id"] == cid), None)
             if idx is None:
@@ -213,15 +251,14 @@ def save_connection(wid: str, cfg: dict, cid: str | None = None) -> dict:
             new = _normalise(cfg)
             new["id"] = uuid.uuid4().hex[:12]
             conns.append(new)
-        _write_json(path, conns)
+        _store_conns(wid, conns)
         return _public(new)
 
 
 def delete_connection(wid: str, cid: str) -> None:
     with _lock:
-        path = ws.conn_file(wid)
-        conns = [c for c in _read_json(path, []) if c["id"] != cid]
-        _write_json(path, conns)
+        conns = [c for c in _load_conns(wid) if c["id"] != cid]
+        _store_conns(wid, conns)
         dispose_engine(wid, cid)
 
 

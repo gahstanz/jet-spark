@@ -387,6 +387,7 @@ def startup() -> None:
         print("  " + note)
     if result["fresh_workspace"]:
         db.ensure_demo(result["fresh_workspace"])
+    db.encrypt_saved_passwords()
 
 
 if __name__ == "__main__":
